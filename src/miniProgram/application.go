@@ -38,6 +38,7 @@ import (
 	"github.com/ArtisanCloud/PowerWeChat/v3/src/miniProgram/virtualPayment"
 	"github.com/ArtisanCloud/PowerWeChat/v3/src/miniProgram/wxaCode"
 	"github.com/ArtisanCloud/PowerWeChat/v3/src/officialAccount/server"
+	"github.com/ArtisanCloud/PowerWeChat/v3/src/miniProgram/shipping"
 	"net/http"
 )
 
@@ -68,6 +69,7 @@ type MiniProgram struct {
 
 	Express  *express.Client
 	Delivery *immediateDelivery.Client
+	Shipping *shipping.Client
 
 	OCR       *ocr.Client
 	Operation *operation.Client
@@ -287,6 +289,12 @@ func NewMiniProgram(config *UserConfig, extraInfos ...*kernel.ExtraInfo) (*MiniP
 		return nil, err
 	}
 
+	//-------------- register Shipping --------------
+	app.Shipping, err = shipping.RegisterProvider(app)
+	if err != nil {
+		return nil, err
+	}
+
 	//-------------- register OCR --------------
 	app.OCR, err = ocr.RegisterProvider(app)
 	if err != nil {
@@ -453,6 +461,8 @@ func (app *MiniProgram) GetComponent(name string) interface{} {
 		return app.Express
 	case "Delivery":
 		return app.Delivery
+	case "Shipping":
+		return app.Shipping
 	case "OCR":
 		return app.OCR
 	case "Operation":
